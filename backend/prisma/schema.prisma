@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"    // <--- Change this from "sqlite" to "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id          Int      @id @default(autoincrement())
+  email       String   @unique
+  name        String?
+  designation String   @default("Cmdr. Administrator")
+  sector      String   @default("Alpha Centauri / Sector 7G")
+  password    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SystemConfig {
+  id              Int      @id @default(autoincrement())
+  alertThresholds String   @default("{\"moderate\": 50, \"poor\": 100, \"severe\": 150}")
+  telemetryRate   Int      @default(5)
+  twoFactorAuth   Boolean  @default(false)
+  mapTheme        String   @default("dark")
+  defaultLat      Float    @default(19.0760)
+  defaultLng      Float    @default(72.8777)
+  updatedAt       DateTime @updatedAt
+}
+
+model City {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  lat       Float
+  lng       Float
+  country   String
+  records   AQIRecord[]
+}
+
+model AQIRecord {
+  id        Int      @id @default(autoincrement())
+  cityId    Int
+  city      City     @relation(fields: [cityId], references: [id])
+  aqi       Int
+  pm25      Float
+  temp      Float
+  humidity  Float
+  timestamp DateTime @default(now())
+}
+
+model Hotspot {
+  id        Int      @id @default(autoincrement())
+  name      String
+  lat       Float
+  lng       Float
+  aqi       Int
+  pm25      Float
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PollutionSource {
+  id          Int      @id @default(autoincrement())
+  name        String
+  type        String   // "Industrial", "Traffic", "Construction", etc.
+  impactLevel String   // "High", "Medium", "Low"
+  lat         Float
+  lng         Float
+  createdAt   DateTime @default(now())
+}
